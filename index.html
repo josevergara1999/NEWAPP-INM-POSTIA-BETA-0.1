@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<!-- saved from url=(0047)file:///C:/Users/PC/Downloads/INM-POSTAI_2.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INM-POSTAI · Generador de Posts con IA</title>
+<link href="./INDEX_files/css2" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #08080f;
+  --surface: #111118;
+  --surface2: #1a1a24;
+  --border: rgba(255,255,255,0.07);
+  --border-hover: rgba(255,255,255,0.16);
+  --accent: #7c6fff;
+  --accent2: #ff6b9d;
+  --banana: #f5c842;
+  --text: #f0f0f8;
+  --text-soft: #8888a0;
+  --text-muted: #44445a;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+.app { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+
+/* HEADER */
+.header { text-align: center; margin-bottom: 40px; }
+.header-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.25); color: var(--banana); font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 14px; border-radius: 30px; margin-bottom: 18px; }
+.header h1 { font-family: 'Syne', sans-serif; font-size: clamp(30px, 5vw, 48px); font-weight: 800; background: linear-gradient(135deg, #f0f0f8 0%, #7c6fff 50%, #ff6b9d 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; margin-bottom: 8px; }
+.header p { font-size: 13px; color: var(--text-soft); max-width: 500px; margin: 0 auto; }
+.model-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(124,111,255,0.08); border: 1px solid rgba(124,111,255,0.2); color: var(--accent); font-size: 11px; padding: 4px 12px; border-radius: 20px; margin-top: 10px; }
+
+/* API SETUP */
+.api-setup { background: linear-gradient(135deg, rgba(245,200,66,0.05), rgba(124,111,255,0.05)); border: 1px solid rgba(245,200,66,0.2); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.api-setup h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
+.api-setup p { font-size: 12px; color: var(--text-soft); margin-bottom: 12px; line-height: 1.6; }
+.api-setup a { color: var(--banana); text-decoration: none; }
+.api-key-row { display: flex; gap: 10px; }
+.api-key-row input { flex: 1; }
+.api-saved { font-size: 11px; color: var(--success); margin-top: 6px; display: none; }
+.api-saved.show { display: block; }
+
+/* USAGE COUNTER */
+.usage-bar-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.usage-info { flex: 1; min-width: 160px; }
+.usage-title { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.usage-count .used { font-size: 18px; font-weight: 800; font-family: 'Syne', sans-serif; }
+.usage-count .limit { font-size: 12px; color: var(--text-soft); }
+.usage-track { width: 100%; height: 6px; background: var(--surface2); border-radius: 10px; overflow: hidden; margin: 6px 0; }
+.usage-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--success), var(--banana)); transition: width 0.5s ease; }
+.usage-fill.warn { background: linear-gradient(90deg, var(--warning), #ff9933); }
+.usage-fill.danger { background: linear-gradient(90deg, #ff6b35, #ff3333); }
+.usage-sub { font-size: 11px; color: var(--text-muted); }
+.usage-alert { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(255,51,51,0.1); border: 1px solid rgba(255,51,51,0.25); color: #ff6b6b; display: none; }
+.usage-alert.show { display: block; }
+.btn-reset-counter { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); font-size: 10px; padding: 4px 9px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+.btn-reset-counter:hover { border-color: var(--accent); color: var(--accent); }
+
+/* STEPS PIPELINE */
+.pipeline { display: flex; align-items: flex-start; justify-content: center; gap: 0; margin-bottom: 32px; overflow-x: auto; padding-bottom: 4px; }
+.pipe-step { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 64px; }
+.pipe-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-family: 'Syne', sans-serif; border: 1.5px solid var(--border); color: var(--text-muted); background: var(--surface); transition: all 0.3s; flex-shrink: 0; }
+.pipe-step.active .pipe-num { border-color: var(--accent); color: var(--accent); background: rgba(124,111,255,0.1); box-shadow: 0 0 12px rgba(124,111,255,0.25); }
+.pipe-step.done .pipe-num { border-color: var(--success); color: var(--success); background: rgba(74,222,128,0.08); }
+.pipe-label { font-size: 8px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; text-align: center; line-height: 1.3; }
+.pipe-step.active .pipe-label { color: var(--text-soft); }
+.pipe-step.done .pipe-label { color: var(--success); }
+.pipe-line { width: 28px; height: 1px; background: var(--border); margin: 0 2px; margin-bottom: 22px; flex-shrink: 0; }
+.pipe-line.done { background: var(--success); opacity: 0.4; }
+
+/* PROGRESS */
+.progress-bar { height: 2px; background: var(--border); border-radius: 2px; margin-bottom: 28px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 14px; transition: border-color 0.2s; }
+.card:hover { border-color: var(--border-hover); }
+.card-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.card-sub { font-size: 12px; color: var(--text-soft); margin-bottom: 18px; }
+
+/* FORM */
+label { display: block; font-size: 11px; color: var(--text-soft); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 500; }
+input[type="text"], input[type="date"], input[type="password"], textarea, select { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 11px 14px; outline: none; transition: border-color 0.2s; appearance: none; -webkit-appearance: none; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); background: rgba(124,111,255,0.04); }
+textarea { resize: vertical; min-height: 75px; line-height: 1.6; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; cursor: pointer; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:540px){ .form-grid { grid-template-columns: 1fr; } }
+.form-group { margin-bottom: 12px; }
+.form-group:last-child { margin-bottom: 0; }
+
+/* STYLE PICKER */
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.style-option { position: relative; cursor: pointer; }
+.style-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.style-card { background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 12px 10px; text-align: center; transition: all 0.18s; cursor: pointer; }
+.style-card:hover { border-color: var(--border-hover); }
+.style-option input:checked + .style-card { border-color: var(--accent); background: rgba(124,111,255,0.08); }
+.style-card .s-emoji { font-size: 20px; margin-bottom: 4px; display: block; }
+.style-card .s-name { font-size: 11px; font-weight: 600; color: var(--text); display: block; margin-bottom: 1px; }
+.style-card .s-desc { font-size: 9px; color: var(--text-muted); display: block; line-height: 1.4; }
+
+/* PALETTE PICKER */
+.palette-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.palette-option { cursor: pointer; }
+.palette-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.palette-swatch { display: flex; gap: 3px; padding: 7px 11px; border: 1.5px solid var(--border); border-radius: 30px; align-items: center; transition: all 0.18s; cursor: pointer; }
+.palette-swatch:hover { border-color: var(--border-hover); }
+.palette-option input:checked + .palette-swatch { border-color: var(--accent); }
+.palette-dot { width: 12px; height: 12px; border-radius: 50%; }
+.palette-name { font-size: 10px; color: var(--text-soft); margin-left: 4px; }
+
+/* UPLOAD */
+.upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+.upload-zone:hover { border-color: var(--accent); background: rgba(124,111,255,0.03); }
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-icon { font-size: 28px; margin-bottom: 7px; }
+.upload-text { font-size: 13px; color: var(--text-soft); }
+.upload-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.photos-preview { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.photo-thumb { position: relative; width: 68px; height: 68px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.photo-remove { position: absolute; top: 3px; right: 3px; background: rgba(0,0,0,0.75); color: white; width: 17px; height: 17px; border-radius: 50%; font-size: 9px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* BTNS */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 12px 22px; border-radius: 11px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: all 0.18s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #6a5eee; transform: translateY(-1px); }
+.btn-banana { background: var(--banana); color: #1a1000; }
+.btn-banana:hover { background: #e8bd38; transform: translateY(-1px); }
+.btn-success { background: var(--success); color: #001a08; }
+.btn-success:hover { background: #38c76a; transform: translateY(-1px); }
+.btn-danger { background: rgba(255,77,109,0.15); color: #ff4d6d; border: 1px solid rgba(255,77,109,0.3); }
+.btn-danger:hover { background: rgba(255,77,109,0.25); }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--border-hover); }
+.btn-lg { padding: 14px 30px; font-size: 15px; width: 100%; justify-content: center; }
+.btn-sm { padding: 7px 14px; font-size: 11px; }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+
+/* SECTIONS */
+.section-step { display: none; }
+.section-step.show { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─── STEP 2: STYLE PROPOSALS ─── */
+.style-proposals { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.style-proposal-card {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 20px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.style-proposal-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.style-proposal-card.selected { border-color: var(--accent); background: rgba(124,111,255,0.05); }
+.style-proposal-card .sp-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.style-proposal-card .sp-num { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.style-proposal-card .sp-name { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.style-proposal-card .sp-desc { font-size: 12px; color: var(--text-soft); line-height: 1.7; margin-bottom: 14px; }
+.style-proposal-card .sp-refs { font-size: 11px; color: var(--text-muted); font-style: italic; margin-bottom: 14px; }
+.sp-palette { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.sp-color { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sp-color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.1); }
+.sp-color-hex { font-size: 9px; color: var(--text-muted); font-family: monospace; }
+.sp-select-btn { position: absolute; bottom: 16px; right: 16px; background: var(--accent); color: white; border: none; border-radius: 8px; padding: 7px 14px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: 'Syne', sans-serif; opacity: 0; transition: opacity 0.2s; }
+.style-proposal-card:hover .sp-select-btn, .style-proposal-card.selected .sp-select-btn { opacity: 1; }
+.style-proposal-card.selected .sp-select-btn { background: var(--success); color: #001a08; }
+
+/* ─── STEP 3: PALETTE VARIANTS ─── */
+.palette-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.palette-variant-card {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 16px; cursor: pointer;
+  transition: all 0.2s;
+}
+.palette-variant-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.palette-variant-card.selected { border-color: var(--accent); background: rgba(124,111,255,0.05); }
+.pv-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.pv-desc { font-size: 11px; color: var(--text-soft); margin-bottom: 12px; }
+.pv-colors { display: flex; gap: 4px; }
+.pv-dot { height: 28px; border-radius: 6px; flex: 1; }
+
+/* MODEL GRID */
+.model-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media(max-width:540px) { .model-grid { grid-template-columns: 1fr; } }
+.model-option { position: relative; cursor: pointer; }
+.model-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.model-card { background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px; transition: all 0.18s; cursor: pointer; }
+.model-card:hover { border-color: var(--border-hover); }
+.model-option input:checked + .model-card { border-color: var(--banana); background: rgba(245,200,66,0.06); }
+.model-card .m-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.model-card .m-id { font-size: 9px; color: var(--text-muted); font-family: monospace; margin-bottom: 5px; }
+.model-card .m-desc { font-size: 10px; color: var(--text-soft); line-height: 1.5; }
+.model-card .m-price { font-size: 10px; color: var(--banana); margin-top: 5px; font-weight: 500; }
+.model-card .m-badge { display: inline-block; font-size: 8px; padding: 2px 7px; border-radius: 10px; background: rgba(245,200,66,0.15); color: var(--banana); font-weight: 600; margin-bottom: 4px; }
+
+/* LOADING */
+.loading-wrap { display: none; text-align: center; padding: 50px 20px; }
+.loading-wrap.show { display: block; }
+.loading-spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-msg { font-size: 15px; color: var(--text-soft); margin-bottom: 4px; }
+.loading-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ─── STEP 6: RESULTS ─── */
+.results-section { display: none; }
+.results-section.show { display: block; animation: fadeIn 0.3s ease; }
+.results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+.results-header h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+.variants-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.variant-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all 0.2s; }
+.variant-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.variant-img-wrap { width: 100%; aspect-ratio: 1; background: var(--surface2); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; overflow: hidden; }
+.variant-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.variant-img-wrap .expand-hint { position: absolute; inset: 0; background: rgba(0,0,0,0); display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.variant-img-wrap:hover .expand-hint { background: rgba(0,0,0,0.5); }
+.expand-hint span { opacity: 0; transition: opacity 0.2s; font-size: 20px; }
+.variant-img-wrap:hover .expand-hint span { opacity: 1; }
+.variant-loading-placeholder { width: 100%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--surface2); }
+.variant-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); }
+.variant-name { font-size: 12px; font-weight: 600; }
+.variant-actions { display: flex; gap: 6px; }
+.btn-dl { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 10px; cursor: pointer; transition: all 0.18s; }
+.btn-dl:hover { border-color: var(--accent); color: var(--accent); }
+.btn-view { background: var(--accent); color: white; border: none; border-radius: 8px; padding: 6px 11px; font-size: 10px; cursor: pointer; }
+
+/* ─── CORRECTION BOX ─── */
+.correction-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px; margin-bottom: 20px;
+}
+.correction-box h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.correction-box p { font-size: 12px; color: var(--text-soft); margin-bottom: 14px; }
+.correction-textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; padding: 13px 15px; outline: none; resize: vertical; min-height: 90px; line-height: 1.7; transition: border-color 0.2s; }
+.correction-textarea:focus { border-color: var(--accent); background: rgba(124,111,255,0.03); }
+.correction-textarea::placeholder { color: var(--text-muted); }
+.correction-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.correction-hint { font-size: 11px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
+.correction-hint strong { color: var(--text-soft); }
+
+/* ─── APPROVAL SECTION ─── */
+.approval-box {
+  background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.2);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+}
+.approval-box h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--success); margin-bottom: 4px; }
+.approval-box p { font-size: 12px; color: var(--text-soft); margin-bottom: 14px; }
+
+/* ─── STEP 7: CAPTIONS ─── */
+.captions-section { display: none; }
+.captions-section.show { display: block; animation: fadeIn 0.3s ease; }
+.caption-cards { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.caption-card {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); padding: 20px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.caption-card:hover { border-color: var(--border-hover); }
+.caption-card.selected { border-color: var(--accent); background: rgba(124,111,255,0.05); }
+.caption-card .cc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.caption-card .cc-type { font-size: 10px; color: var(--accent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: rgba(124,111,255,0.1); padding: 3px 10px; border-radius: 20px; }
+.caption-card .cc-platform { font-size: 10px; color: var(--text-muted); }
+.caption-card .cc-text { font-size: 13px; color: var(--text); line-height: 1.8; white-space: pre-wrap; }
+.caption-card .cc-hashtags { font-size: 12px; color: var(--accent); margin-top: 10px; line-height: 1.8; }
+.caption-card .cc-chars { font-size: 10px; color: var(--text-muted); margin-top: 6px; }
+.caption-copy-btn { position: absolute; top: 14px; right: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; font-size: 10px; color: var(--text-soft); cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+.caption-copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); max-width: 680px; width: 100%; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; }
+.modal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-header h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-soft); cursor: pointer; font-size: 18px; }
+.modal-img-wrap { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 16px; background: #000; }
+.modal-img-wrap img { max-width: 100%; max-height: 70vh; object-fit: contain; }
+.modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* COST PILL */
+.cost-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,200,66,0.08); border: 1px solid rgba(245,200,66,0.2); color: var(--banana); font-size: 11px; padding: 5px 13px; border-radius: 20px; margin-bottom: 14px; font-weight: 500; }
+
+/* VARIANT COUNT */
+.vc-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.vc-btn { width: 30px; height: 30px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; transition: all 0.15s; }
+.vc-btn:hover { border-color: var(--accent); }
+.vc-display { font-size: 18px; font-weight: 800; font-family: 'Syne', sans-serif; min-width: 24px; text-align: center; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* TAG */
+.tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.tag-ai { background: rgba(124,111,255,0.12); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">🍌 INM-POSTAI · Gemini 2.5 Flash + Nano Banana 2</div>
+    <h1>INM-POSTAI</h1>
+    <p>Genera posts profesionales con IA. Estilos desde Pinterest &amp; Cosmos, paletas de color, imágenes reales y captions listos para publicar.</p>
+    <div class="model-tag">gemini-3.1-flash-image-preview · Gemini 2.5 Flash LLM · Flujo completo</div>
+  </div>
+
+  <!-- API SETUP -->
+  <div class="api-setup">
+    <h3>🔑 API Keys</h3>
+    <p>Necesitas tu key de Google AI Studio para imágenes. <a href="https://aistudio.google.com/apikey" target="_blank">Consíguela aquí →</a></p>
+    <div class="api-key-row">
+      <input type="password" id="api-key-input" placeholder="AIza... · Google AI Studio">
+      <button class="btn btn-banana btn-sm" onclick="saveApiKey()">Guardar</button>
+    </div>
+    <div class="api-saved" id="api-saved">✓ API Key guardada</div>
+  </div>
+
+  <!-- USAGE COUNTER -->
+  <div class="usage-bar-wrap">
+    <span style="font-size:24px;">📊</span>
+    <div class="usage-info">
+      <div class="usage-title">Imágenes generadas hoy</div>
+      <div class="usage-count"><span class="used" id="usage-used">0</span><span class="limit"> / 500 del límite diario gratuito</span></div>
+      <div class="usage-track"><div class="usage-fill" id="usage-fill" style="width:0%"></div></div>
+      <div class="usage-sub" id="usage-sub">Sin imágenes generadas aún hoy</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+      <div class="usage-alert" id="usage-alert">⚠️ Quedan 500</div>
+      <button class="btn-reset-counter" onclick="resetCounter()">↺ Resetear</button>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline" id="pipeline">
+    <div class="pipe-step active" id="ps-1"><div class="pipe-num">1</div><div class="pipe-label">Info<br>Evento</div></div>
+    <div class="pipe-line" id="pl-1"></div>
+    <div class="pipe-step" id="ps-2"><div class="pipe-num">2</div><div class="pipe-label">Estilos<br>IA</div></div>
+    <div class="pipe-line" id="pl-2"></div>
+    <div class="pipe-step" id="ps-3"><div class="pipe-num">3</div><div class="pipe-label">Paletas<br>Color</div></div>
+    <div class="pipe-line" id="pl-3"></div>
+    <div class="pipe-step" id="ps-4"><div class="pipe-num">4</div><div class="pipe-label">Fotos<br>Config</div></div>
+    <div class="pipe-line" id="pl-4"></div>
+    <div class="pipe-step" id="ps-5"><div class="pipe-num">5</div><div class="pipe-label">Generar<br>Imágenes</div></div>
+    <div class="pipe-line" id="pl-5"></div>
+    <div class="pipe-step" id="ps-6"><div class="pipe-num">6</div><div class="pipe-label">Revisar<br>Aprobar</div></div>
+    <div class="pipe-line" id="pl-6"></div>
+    <div class="pipe-step" id="ps-7"><div class="pipe-num">7</div><div class="pipe-label">Captions<br>Post</div></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:14%"></div></div>
+
+  <!-- ══ STEP 1: INFO EVENTO ══ -->
+  <div class="section-step show" id="step1">
+    <div class="card">
+      <div class="card-title">📅 Información del evento</div>
+      <div class="card-sub">Cuéntame de qué trata el post</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tipo de evento</label>
+          <select id="event-type">
+            <option value="">Selecciona...</option>
+            <option>Día del Padre</option><option>Día de la Madre</option>
+            <option>DJ en vivo</option><option>Música en vivo</option>
+            <option>Happy Hour</option><option>2x1 en cócteles</option>
+            <option>Lanzamiento de menú</option><option>Cena especial</option>
+            <option>Brunch</option><option>Fiesta temática</option>
+            <option>Aniversario del local</option><option>Descuento / Promo</option>
+            <option>Evento privado</option><option>Otro...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha del evento</label>
+          <input type="date" id="event-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Nombre del lugar / marca</label>
+        <input type="text" id="brand-name" placeholder="Ej: Restaurante La Terraza, Club Noche, Bar Cielito...">
+      </div>
+      <div class="form-group">
+        <label>Titular principal del post</label>
+        <input type="text" id="headline" placeholder="Ej: Esta noche, tu papá merece lo mejor · DJ Pérez en vivo">
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Horario</label>
+          <input type="text" id="event-time" placeholder="Ej: 20:00 hrs · Desde las 21:00">
+        </div>
+        <div class="form-group">
+          <label>Precio / Valor (opcional)</label>
+          <input type="text" id="event-price" placeholder="Ej: $15.000 · Entrada libre">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Info extra (teléfono, reservas, dirección, hashtags...)</label>
+        <textarea id="extra-info" placeholder="Ej: Reservas al +56 9 1234 5678 · @mibarbonita · #DíaDelPadre"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Estilo visual base</div>
+      <div class="card-sub">¿Qué personalidad tiene el local? La IA buscará referencias en Pinterest y Cosmos basadas en esto</div>
+      <div class="style-grid">
+        <label class="style-option"><input type="radio" name="style" value="luxury"><div class="style-card"><span class="s-emoji">🥂</span><span class="s-name">Lujo</span><span class="s-desc">Elegante, fino</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="minimal"><div class="style-card"><span class="s-emoji">◻️</span><span class="s-name">Minimal</span><span class="s-desc">Limpio, blanco</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="bold" checked=""><div class="style-card"><span class="s-emoji">🔥</span><span class="s-name">Bold</span><span class="s-desc">Impacto, urbano</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="retro"><div class="style-card"><span class="s-emoji">🎵</span><span class="s-name">Retro</span><span class="s-desc">70s, vintage</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="festive"><div class="style-card"><span class="s-emoji">🎉</span><span class="s-name">Festivo</span><span class="s-desc">Colorido, fiesta</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="neon"><div class="style-card"><span class="s-emoji">💜</span><span class="s-name">Neon</span><span class="s-desc">Club nocturno</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="natural"><div class="style-card"><span class="s-emoji">🌿</span><span class="s-name">Natural</span><span class="s-desc">Orgánico, tierra</span></div></label>
+        <label class="style-option"><input type="radio" name="style" value="casual"><div class="style-card"><span class="s-emoji">🍔</span><span class="s-name">Casual</span><span class="s-desc">Amigable, pop</span></div></label>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="goToStyleSearch()">Buscar estilos con IA →</button>
+    </div>
+  </div>
+
+  <!-- ══ LOADING ESTILOS ══ -->
+  <div class="loading-wrap" id="loading-styles">
+    <div class="loading-spinner"></div>
+    <div class="loading-msg" id="loading-styles-msg">Buscando referencias en Pinterest y Cosmos...</div>
+    <div class="loading-sub">Gemini 2.5 Flash está analizando tendencias y generando propuestas de estilo</div>
+  </div>
+
+  <!-- ══ STEP 2: STYLE PROPOSALS ══ -->
+  <div class="section-step" id="step2">
+    <div class="card">
+      <div class="card-title">🎨 Propuestas de estilo <span class="tag tag-ai" style="font-size:10px;margin-left:6px;">✦ Gemini 2.5 Flash</span></div>
+      <div class="card-sub">Gemini 2.5 Flash analizó tendencias en Pinterest y Cosmos para tu evento. Elige el estilo que más te gusta.</div>
+      <div class="style-proposals" id="style-proposals-container"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goToPaletteVariants()">Elegir paletas de color →</button>
+    </div>
+  </div>
+
+  <!-- ══ LOADING PALETAS ══ -->
+  <div class="loading-wrap" id="loading-palettes">
+    <div class="loading-spinner"></div>
+    <div class="loading-msg">Generando variantes de paleta...</div>
+    <div class="loading-sub">Creando 4 combinaciones de color para el estilo elegido</div>
+  </div>
+
+  <!-- ══ STEP 3: PALETTE VARIANTS ══ -->
+  <div class="section-step" id="step3">
+    <div class="card">
+      <div class="card-title">🌈 Variantes de paleta <span class="tag tag-ai" style="font-size:10px;margin-left:6px;">✦ Gemini 2.5 Flash</span></div>
+      <div class="card-sub">Mismo estilo visual, diferentes combinaciones de color. Elige la que mejor represente tu marca.</div>
+      <div class="palette-variants" id="palette-variants-container"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px;">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Siguiente: Fotos y config →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 4: FOTOS + CONFIG ══ -->
+  <div class="section-step" id="step4">
+    <div class="card">
+      <div class="card-title">📷 Sube tus fotos</div>
+      <div class="card-sub">1 foto principal o hasta 3. Nano Banana 2 las usará como referencia visual.</div>
+      <div class="upload-zone">
+        <input type="file" id="photo-input" accept="image/*" multiple="" onchange="handlePhotos(event)">
+        <div class="upload-icon">📁</div>
+        <div class="upload-text">Arrastra o haz clic para subir fotos</div>
+        <div class="upload-sub">Máx 3 · JPG, PNG, WEBP</div>
+      </div>
+      <div class="photos-preview" id="photos-preview"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🤖 Modelo de generación</div>
+      <div class="card-sub">Elige qué modelo de Nano Banana usará para generar las imágenes</div>
+      <div class="model-grid">
+        <label class="model-option"><input type="radio" name="model" value="gemini-2.5-flash-image">
+          <div class="model-card"><div class="m-name">Nano Banana</div><div class="m-id">gemini-2.5-flash-image</div><div class="m-desc">Rápido y eficiente.</div><div class="m-price">~$0.039/img</div></div></label>
+        <label class="model-option"><input type="radio" name="model" value="gemini-3.1-flash-image-preview" checked="">
+          <div class="model-card"><div class="m-badge">⭐ RECOMENDADO</div><div class="m-name">Nano Banana 2</div><div class="m-id">gemini-3.1-flash-image-preview</div><div class="m-desc">El más nuevo. Texto preciso.</div><div class="m-price">~$0.067/img</div></div></label>
+        <label class="model-option"><input type="radio" name="model" value="gemini-3-pro-image-preview">
+          <div class="model-card"><div class="m-name">Nano Banana Pro</div><div class="m-id">gemini-3-pro-image-preview</div><div class="m-desc">Máxima calidad. 4K.</div><div class="m-price">~$0.134/img</div></div></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📐 Formato y variantes</div>
+      <div class="card-sub">Formato del post y cuántas variantes generar</div>
+      <div class="form-grid" style="margin-bottom:16px;">
+        <div>
+          <label>Formato de publicación</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="style-option" style="flex:1;min-width:80px;"><input type="radio" name="format" value="1:1" checked=""><div class="style-card"><span class="s-emoji">⬛</span><span class="s-name">1:1</span><span class="s-desc">Feed IG/FB</span></div></label>
+            <label class="style-option" style="flex:1;min-width:80px;"><input type="radio" name="format" value="9:16"><div class="style-card"><span class="s-emoji">📱</span><span class="s-name">9:16</span><span class="s-desc">Stories</span></div></label>
+            <label class="style-option" style="flex:1;min-width:80px;"><input type="radio" name="format" value="16:9"><div class="style-card"><span class="s-emoji">🖥️</span><span class="s-name">16:9</span><span class="s-desc">Banner</span></div></label>
+            <label class="style-option" style="flex:1;min-width:80px;"><input type="radio" name="format" value="4:5"><div class="style-card"><span class="s-emoji">📷</span><span class="s-name">4:5</span><span class="s-desc">Portrait</span></div></label>
+          </div>
+        </div>
+        <div>
+          <label>Resolución</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <label class="style-option" style="flex:1;"><input type="radio" name="resolution" value="1K"><div class="style-card"><span class="s-emoji">📱</span><span class="s-name">1K</span><span class="s-desc">Básico</span></div></label>
+            <label class="style-option" style="flex:1;"><input type="radio" name="resolution" value="2K" checked=""><div class="style-card"><span class="s-emoji">⭐</span><span class="s-name">2K</span><span class="s-desc">Recomendado</span></div></label>
+            <label class="style-option" style="flex:1;"><input type="radio" name="resolution" value="4K"><div class="style-card"><span class="s-emoji">🎬</span><span class="s-name">4K</span><span class="s-desc">Impresión</span></div></label>
+          </div>
+        </div>
+      </div>
+      <label>Número de variantes</label>
+      <div class="vc-row">
+        <button class="vc-btn" onclick="changeVariants(-1)">−</button>
+        <span class="vc-display" id="variant-count">3</span>
+        <button class="vc-btn" onclick="changeVariants(1)">+</button>
+        <span style="font-size:12px;color:var(--text-soft)">variantes · máx 5</span>
+      </div>
+      <div class="cost-pill" id="cost-pill">💰 Costo estimado: ~$0.201 USD</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;gap:10px;">
+      <button class="btn btn-secondary" onclick="goStep(3)">← Atrás</button>
+      <button class="btn btn-banana btn-lg" style="flex:1" onclick="generateImages()">🍌 Generar imágenes</button>
+    </div>
+  </div>
+
+  <!-- ══ LOADING IMAGES ══ -->
+  <div class="loading-wrap" id="loading-images">
+    <div class="loading-spinner"></div>
+    <div class="loading-msg" id="loading-images-msg">Enviando a Nano Banana 2...</div>
+    <div class="loading-sub">Generando imágenes PNG reales con tu estilo y paleta</div>
+    <div id="variants-progress" style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- ══ STEP 5/6: RESULTS + CORRECTION ══ -->
+  <div class="results-section" id="results-section">
+
+    <div class="results-header">
+      <div>
+        <h2>🍌 Tus imágenes generadas</h2>
+        <p style="font-size:12px;color:var(--text-soft);margin-top:3px;">Revisa · Corrige · Aprueba</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="resetAll()">← Nuevo post</button>
+    </div>
+
+    <div class="variants-grid" id="variants-grid"></div>
+
+    <!-- CORRECTION BOX -->
+    <div class="correction-box">
+      <h3>✏️ ¿Qué quieres corregir?</h3>
+      <p>Describe específicamente qué cambiar — tipografía, posición de elementos, colores, texto, logo, etc. Nano Banana 2 regenerará con tus correcciones.</p>
+      <textarea class="correction-textarea" id="correction-text" placeholder="Ej: Mueve el título al tercio superior · Cambia la tipografía a serif · El logo más grande en la esquina inferior izquierda · Aumenta el contraste del texto · Agrega más espacio entre elementos..."></textarea>
+      <div class="correction-actions">
+        <button class="btn btn-danger" onclick="regenerateWithCorrection()">🔄 Regenerar con correcciones</button>
+        <button class="btn btn-success" onclick="approveContent()">✅ Aprobar contenido</button>
+      </div>
+      <div class="correction-hint">
+        <strong>Tips para correcciones efectivas:</strong> sé específico sobre la posición (arriba/abajo/izquierda/derecha), el tamaño (más grande/pequeño), la tipografía (serif/sans-serif/bold) y el color (más oscuro/claro/contrastante).
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ STEP 7: CAPTIONS ══ -->
+  <div class="captions-section" id="captions-section">
+
+    <!-- LOADING CAPTIONS -->
+    <div class="loading-wrap" id="loading-captions" style="padding:30px 20px;">
+      <div class="loading-spinner"></div>
+      <div class="loading-msg">Generando descripciones para el post...</div>
+      <div class="loading-sub">Gemini 2.5 Flash está creando 3 variantes de caption optimizadas para redes sociales</div>
+    </div>
+
+    <div id="captions-content" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="font-family:&#39;Syne&#39;,sans-serif;font-size:20px;font-weight:700;">✍️ Captions para el post</h2>
+          <p style="font-size:12px;color:var(--text-soft);margin-top:3px;">3 variantes generadas por Gemini 2.5 Flash · Copia la que más te guste</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="resetAll()">← Nuevo post</button>
+      </div>
+
+      <div class="caption-cards" id="caption-cards-container"></div>
+
+      <div style="background:rgba(124,111,255,0.06);border:1px solid rgba(124,111,255,0.15);border-radius:14px;padding:16px;margin-bottom:20px;">
+        <p style="font-size:12px;color:var(--text-soft);line-height:1.7;">
+          🎉 <strong style="color:var(--text)">¡Post completo!</strong> Tienes tus imágenes aprobadas y las descripciones listas. Descarga las imágenes y copia el caption que prefieras para publicar.
+        </p>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-banana" onclick="resetAll()">+ Crear nuevo post</button>
+        <button class="btn btn-secondary" onclick="goBackToResults()">← Ver imágenes</button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Vista completa</h3>
+      <button class="modal-close" onclick="document.getElementById(&#39;modal&#39;).classList.remove(&#39;show&#39;)">✕</button>
+    </div>
+    <div class="modal-img-wrap"><img id="modal-img" src="file:///C:/Users/PC/Downloads/INM-POSTAI_2.html" alt="Variante"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="downloadCurrentModal()">⬇ Descargar PNG</button>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById(&#39;modal&#39;).classList.remove(&#39;show&#39;)">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───
+let photos = [];
+let generatedImages = [];
+let selectedStyleIndex = -1;
+let selectedPaletteIndex = -1;
+let variantCount = 3;
+let currentModalIdx = 0;
+let apiKey = '';
+let styleProposals = [];
+let paletteVariants = [];
+let currentBrief = {};
+let correctionHistory = [];
+
+// ─── COUNTER ───
+const COUNTER_KEY = 'postai_img_count';
+const COUNTER_DATE_KEY = 'postai_img_date';
+const DAILY_LIMIT = 500;
+
+function getTodayStr() { return new Date().toISOString().split('T')[0]; }
+
+function getCount() {
+  const saved = localStorage.getItem(COUNTER_KEY);
+  const savedDate = localStorage.getItem(COUNTER_DATE_KEY);
+  if (savedDate !== getTodayStr()) {
+    localStorage.setItem(COUNTER_DATE_KEY, getTodayStr());
+    localStorage.setItem(COUNTER_KEY, '0');
+    return 0;
+  }
+  return parseInt(saved || '0');
+}
+
+function addToCount(n) {
+  const c = getCount() + n;
+  localStorage.setItem(COUNTER_KEY, String(c));
+  localStorage.setItem(COUNTER_DATE_KEY, getTodayStr());
+  renderCounter();
+}
+
+function resetCounter() {
+  if (!confirm('¿Resetear el contador?')) return;
+  localStorage.setItem(COUNTER_KEY, '0');
+  localStorage.setItem(COUNTER_DATE_KEY, getTodayStr());
+  renderCounter();
+}
+
+function renderCounter() {
+  const count = getCount();
+  const pct = Math.min((count / DAILY_LIMIT) * 100, 100);
+  const remaining = DAILY_LIMIT - count;
+  document.getElementById('usage-used').textContent = count;
+  const fill = document.getElementById('usage-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'usage-fill' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
+  const alert = document.getElementById('usage-alert');
+  alert.classList.toggle('show', remaining <= 50);
+  alert.textContent = remaining <= 10 ? `🚨 ¡Solo quedan ${remaining}!` : `⚠️ Quedan ${remaining}`;
+  const sub = document.getElementById('usage-sub');
+  if (count === 0) sub.textContent = 'Sin imágenes generadas aún hoy';
+  else if (remaining <= 0) sub.textContent = '🚨 Límite alcanzado — cambia de API Key o espera mañana';
+  else sub.textContent = `Te quedan ${remaining} imágenes gratis hoy`;
+}
+
+// ─── API KEY ───
+function saveApiKey() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k) return alert('Ingresa una API key válida');
+  apiKey = k;
+  document.getElementById('api-saved').classList.add('show');
+}
+
+// ─── NAVIGATION ───
+function goStep(n) {
+  document.querySelectorAll('.section-step').forEach(s => s.classList.remove('show'));
+  document.getElementById('results-section').classList.remove('show');
+  document.getElementById('captions-section').classList.remove('show');
+  hideAllLoading();
+
+  if (n >= 1 && n <= 4) {
+    document.getElementById('step' + n).classList.add('show');
+  }
+
+  const pct = [14, 28, 42, 57, 71, 85, 100];
+  document.getElementById('progress').style.width = (pct[n-1] || 14) + '%';
+
+  for (let i = 1; i <= 7; i++) {
+    const ps = document.getElementById('ps-' + i);
+    const pl = document.getElementById('pl-' + i);
+    if (!ps) continue;
+    ps.className = 'pipe-step' + (i < n ? ' done' : i === n ? ' active' : '');
+    if (pl) pl.className = 'pipe-line' + (i < n ? ' done' : '');
+  }
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function hideAllLoading() {
+  ['loading-styles','loading-palettes','loading-images','loading-captions'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+  });
+}
+
+// ─── PHOTOS ───
+function handlePhotos(event) {
+  const files = Array.from(event.target.files).slice(0, 3 - photos.length);
+  files.forEach(file => {
+    if (photos.length >= 3) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      photos.push({ src: e.target.result, b64: e.target.result.split(',')[1], mime: file.type || 'image/jpeg' });
+      renderPhotosPrev();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotosPrev() {
+  document.getElementById('photos-preview').innerHTML = photos.map((p, i) => `
+    <div class="photo-thumb">
+      <img src="${p.src}">
+      <button class="photo-remove" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('');
+}
+
+function removePhoto(i) { photos.splice(i, 1); renderPhotosPrev(); }
+
+// ─── VARIANTS ───
+function changeVariants(delta) {
+  variantCount = Math.max(1, Math.min(5, variantCount + delta));
+  document.getElementById('variant-count').textContent = variantCount;
+  updateCostEstimate();
+}
+
+function updateCostEstimate() {
+  const model = document.querySelector('input[name="model"]:checked')?.value || 'gemini-3.1-flash-image-preview';
+  const res = document.querySelector('input[name="resolution"]:checked')?.value || '2K';
+  const prices = {
+    'gemini-2.5-flash-image': { '1K': 0.039, '2K': 0.039, '4K': 0.039 },
+    'gemini-3.1-flash-image-preview': { '1K': 0.045, '2K': 0.067, '4K': 0.151 },
+    'gemini-3-pro-image-preview': { '1K': 0.134, '2K': 0.134, '4K': 0.24 }
+  };
+  const p = prices[model]?.[res] || 0.067;
+  document.getElementById('cost-pill').textContent = `💰 Costo estimado: ~$${(p * variantCount).toFixed(3)} USD`;
+}
+
+// ─── GATHER DATA ───
+function getBriefData() {
+  return {
+    eventType: document.getElementById('event-type').value,
+    date: document.getElementById('event-date').value,
+    brand: document.getElementById('brand-name').value.trim(),
+    headline: document.getElementById('headline').value.trim(),
+    time: document.getElementById('event-time').value.trim(),
+    price: document.getElementById('event-price').value.trim(),
+    extra: document.getElementById('extra-info').value.trim(),
+    styleBase: document.querySelector('input[name="style"]:checked')?.value || 'bold',
+    format: document.querySelector('input[name="format"]:checked')?.value || '1:1',
+    resolution: document.querySelector('input[name="resolution"]:checked')?.value || '2K',
+    model: document.querySelector('input[name="model"]:checked')?.value || 'gemini-3.1-flash-image-preview',
+  };
+}
+
+// ─── STEP 1 → STEP 2: GENERATE STYLE PROPOSALS ───
+async function goToStyleSearch() {
+  const data = getBriefData();
+  if (!data.eventType) { alert('Por favor selecciona el tipo de evento'); return; }
+  if (!data.brand) { alert('Por favor ingresa el nombre del lugar'); return; }
+  if (!data.headline) { alert('Por favor ingresa el titular del post'); return; }
+
+  currentBrief = data;
+
+  document.querySelectorAll('.section-step').forEach(s => s.classList.remove('show'));
+  document.getElementById('loading-styles').classList.add('show');
+  setPipelineStep(2);
+
+  const loadingMsgs = [
+    'Analizando el tipo de evento...',
+    'Buscando referencias en Pinterest...',
+    'Explorando estilos en Cosmos...',
+    'Generando propuestas de diseño...',
+    'Creando paletas de color...'
+  ];
+  let msgI = 0;
+  const msgInterval = setInterval(() => {
+    document.getElementById('loading-styles-msg').textContent = loadingMsgs[Math.min(msgI++, loadingMsgs.length-1)];
+  }, 1800);
+
+  try {
+    const prompt = buildStylePrompt(data);
+    const response = await callClaude(prompt);
+    clearInterval(msgInterval);
+    const parsed = parseStyleProposals(response);
+    styleProposals = parsed;
+    renderStyleProposals(parsed);
+    document.getElementById('loading-styles').classList.remove('show');
+    document.getElementById('step2').classList.add('show');
+  } catch(e) {
+    clearInterval(msgInterval);
+    document.getElementById('loading-styles').classList.remove('show');
+    alert('Error generando estilos: ' + e.message);
+    goStep(1);
+  }
+}
+
+function buildStylePrompt(data) {
+  const styleDescriptions = {
+    luxury: 'ultra-luxury, fine dining, black-tie, champagne, velvet, editorial fashion',
+    minimal: 'minimalist, clean, white space, Swiss design, modernist, Dieter Rams',
+    bold: 'bold graphic, street art, high contrast, urban, impactful typography',
+    retro: 'vintage 70s-80s, retro poster, warm grain, nostalgic, analog photography',
+    festive: 'celebration, confetti, vibrant, party, energetic, joyful',
+    neon: 'nightclub, neon lights, dark ambient, cyberpunk, electric, rave',
+    natural: 'organic, earthy, botanical, artisanal, slow living, sustainable',
+    casual: 'casual dining, friendly, colorful, approachable, street food, fun'
+  };
+
+  return `You are a creative director and social media design expert with deep knowledge of Pinterest and Cosmos (cosmos.so) visual trends for restaurants, bars, and nightlife venues.
+
+BRIEF:
+- Event: ${data.eventType}
+- Brand/Venue: ${data.brand}
+- Headline: ${data.headline}
+- Date: ${data.date || 'TBD'}
+- Time: ${data.time || 'TBD'}
+- Price: ${data.price || 'N/A'}
+- Base style direction: ${data.styleBase} (${styleDescriptions[data.styleBase] || data.styleBase})
+
+TASK: Generate exactly 3 distinct visual style proposals for a social media post, inspired by real trends you'd find on Pinterest and Cosmos for this type of venue and event. Each proposal must be genuinely different from the others.
+
+For each proposal include:
+1. A creative style name (2-4 words, evocative)
+2. A detailed visual description (typography, composition, atmosphere, photography references)
+3. References to the kind of imagery/boards you'd find on Pinterest or Cosmos
+4. A palette of exactly 5 colors with their hex codes
+
+Respond ONLY with valid JSON, no markdown, no explanations:
+[
+  {
+    "name": "Style Name",
+    "description": "Detailed visual description of the style including typography style, composition approach, atmosphere, lighting mood, and overall aesthetic direction...",
+    "references": "The type of Pinterest boards or Cosmos clusters this would fit into, e.g. 'Dark luxury restaurant aesthetics, editorial food photography, Nobu-style venue branding'",
+    "palette": [
+      {"name": "Color Name", "hex": "#XXXXXX", "role": "background/primary/accent/text/secondary"},
+      {"name": "Color Name", "hex": "#XXXXXX", "role": "..."},
+      {"name": "Color Name", "hex": "#XXXXXX", "role": "..."},
+      {"name": "Color Name", "hex": "#XXXXXX", "role": "..."},
+      {"name": "Color Name", "hex": "#XXXXXX", "role": "..."}
+    ]
+  }
+]`;
+}
+
+function parseStyleProposals(text) {
+  try {
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  } catch(e) {
+    return [
+      { name: 'Dark Editorial', description: 'High-contrast dark background with bold serif typography and dramatic lighting. Moody, sophisticated atmosphere with cinematic composition.', references: 'Dark luxury restaurant Pinterest boards, Cosmos editorial food photography clusters', palette: [{ name: 'Onyx', hex: '#0d0d0d', role: 'background' }, { name: 'Gold', hex: '#c9a84c', role: 'primary' }, { name: 'Cream', hex: '#f5f0e8', role: 'text' }, { name: 'Burgundy', hex: '#5c1a2a', role: 'accent' }, { name: 'Silver', hex: '#b8b8b8', role: 'secondary' }] },
+      { name: 'Neon Underground', description: 'Dark urban aesthetic with electric neon accents. Gritty yet glamorous, perfect for late-night events and nightlife venues.', references: 'Nightclub neon photography, underground bar aesthetics on Pinterest and Cosmos', palette: [{ name: 'Deep Black', hex: '#050508', role: 'background' }, { name: 'Electric Pink', hex: '#ff2d78', role: 'primary' }, { name: 'Cyan', hex: '#00e5ff', role: 'accent' }, { name: 'White', hex: '#ffffff', role: 'text' }, { name: 'Purple', hex: '#6e00ff', role: 'secondary' }] },
+      { name: 'Warm Artisan', description: 'Warm, organic tones with handcrafted feel. Earthy textures and golden light create an inviting, premium casual atmosphere.', references: 'Artisan restaurant branding, warm hospitality photography on Cosmos and Pinterest', palette: [{ name: 'Espresso', hex: '#2c1810', role: 'background' }, { name: 'Amber', hex: '#d4841a', role: 'primary' }, { name: 'Sand', hex: '#f0e0c0', role: 'text' }, { name: 'Terracotta', hex: '#c4622d', role: 'accent' }, { name: 'Sage', hex: '#7a8c6a', role: 'secondary' }] }
+    ];
+  }
+}
+
+function renderStyleProposals(proposals) {
+  const container = document.getElementById('style-proposals-container');
+  container.innerHTML = proposals.map((p, i) => `
+    <div class="style-proposal-card" id="sp-card-${i}" onclick="selectStyle(${i})">
+      <div class="sp-header">
+        <span class="sp-num">Opción ${i + 1} · Pinterest & Cosmos</span>
+        ${selectedStyleIndex === i ? '<span style="font-size:18px;">✅</span>' : ''}
+      </div>
+      <div class="sp-name">${p.name}</div>
+      <div class="sp-desc">${p.description}</div>
+      <div class="sp-refs">📌 Referencias: ${p.references}</div>
+      <div class="sp-palette">
+        ${p.palette.map(c => `
+          <div class="sp-color">
+            <div class="sp-color-dot" style="background:${c.hex}" title="${c.name}"></div>
+            <div class="sp-color-hex">${c.hex}</div>
+          </div>
+        `).join('')}
+        <span style="font-size:11px;color:var(--text-muted);margin-left:8px;align-self:center;">${p.palette.map(c => c.name).join(' · ')}</span>
+      </div>
+      <button class="sp-select-btn">${selectedStyleIndex === i ? '✓ Seleccionado' : 'Elegir este estilo'}</button>
+    </div>
+  `).join('');
+}
+
+function selectStyle(i) {
+  selectedStyleIndex = i;
+  document.querySelectorAll('.style-proposal-card').forEach((card, idx) => {
+    card.classList.toggle('selected', idx === i);
+    const btn = card.querySelector('.sp-select-btn');
+    btn.textContent = idx === i ? '✓ Seleccionado' : 'Elegir este estilo';
+  });
+}
+
+// ─── STEP 2 → STEP 3: PALETTE VARIANTS ───
+async function goToPaletteVariants() {
+  if (selectedStyleIndex < 0) { alert('Por favor elige un estilo primero'); return; }
+
+  document.getElementById('step2').classList.remove('show');
+  document.getElementById('loading-palettes').classList.add('show');
+  setPipelineStep(3);
+
+  const selectedStyle = styleProposals[selectedStyleIndex];
+
+  try {
+    const prompt = buildPalettePrompt(selectedStyle, currentBrief);
+    const response = await callClaude(prompt);
+    const parsed = parsePaletteVariants(response, selectedStyle);
+    paletteVariants = parsed;
+    renderPaletteVariants(parsed);
+    document.getElementById('loading-palettes').classList.remove('show');
+    document.getElementById('step3').classList.add('show');
+  } catch(e) {
+    document.getElementById('loading-palettes').classList.remove('show');
+    alert('Error generando paletas: ' + e.message);
+    goStep(2);
+  }
+}
+
+function buildPalettePrompt(style, brief) {
+  return `You are a color theory expert and brand designer.
+
+Selected style: "${style.name}"
+Style description: ${style.description}
+Original palette: ${style.palette.map(c => `${c.name} (${c.hex})`).join(', ')}
+Event: ${brief.eventType} at ${brief.brand}
+
+Generate exactly 4 color palette VARIANTS for this style. Each variant keeps the same visual style/mood but uses a different color combination. Think of it as the same design system but with different color stories.
+
+Respond ONLY with valid JSON:
+[
+  {
+    "name": "Variant Name (2-3 words)",
+    "description": "Brief description of the color mood (1 sentence)",
+    "colors": ["#hex1", "#hex2", "#hex3", "#hex4", "#hex5"]
+  }
+]`;
+}
+
+function parsePaletteVariants(text, originalStyle) {
+  try {
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  } catch(e) {
+    return [
+      { name: 'Original', description: 'La paleta original del estilo elegido', colors: originalStyle.palette.map(c => c.hex) },
+      { name: 'Versión Fría', description: 'Tonos más fríos y contemporáneos', colors: ['#0a0a14', '#4a6fff', '#e8f0ff', '#1a1a3a', '#a0b4ff'] },
+      { name: 'Versión Cálida', description: 'Tonos cálidos y acogedores', colors: ['#1a0a00', '#ff6b2d', '#fff0e8', '#3d1500', '#ffb89a'] },
+      { name: 'Monocromático', description: 'Un solo color en diferentes intensidades', colors: ['#050505', '#2a2a2a', '#666666', '#aaaaaa', '#f0f0f0'] }
+    ];
+  }
+}
+
+function renderPaletteVariants(variants) {
+  const container = document.getElementById('palette-variants-container');
+  container.innerHTML = variants.map((v, i) => `
+    <div class="palette-variant-card ${i === 0 ? 'selected' : ''}" id="pv-card-${i}" onclick="selectPalette(${i})">
+      <div class="pv-name">${v.name}</div>
+      <div class="pv-desc">${v.description}</div>
+      <div class="pv-colors">
+        ${v.colors.map(c => `<div class="pv-dot" style="background:${c}" title="${c}"></div>`).join('')}
+      </div>
+      <div style="font-size:9px;color:var(--text-muted);margin-top:8px;font-family:monospace;">${v.colors.join(' · ')}</div>
+    </div>
+  `).join('');
+  selectedPaletteIndex = 0;
+}
+
+function selectPalette(i) {
+  selectedPaletteIndex = i;
+  document.querySelectorAll('.palette-variant-card').forEach((card, idx) => {
+    card.classList.toggle('selected', idx === i);
+  });
+}
+
+// ─── CALL GEMINI 2.5 PRO LLM (cerebro de la app) ───
+async function callClaude(prompt) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.8, maxOutputTokens: 4096 }
+      })
+    }
+  );
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error?.message || 'Error en Gemini API');
+  return data.candidates[0].content.parts[0].text;
+}
+
+// ─── GENERATE IMAGES: Claude construye el prompt → Nano Banana 2 genera ───
+async function generateImages() {
+  if (!apiKey) { alert('Por favor ingresa tu API Key de Google AI Studio primero'); return; }
+
+  const data = getBriefData();
+  const selectedStyle = styleProposals[selectedStyleIndex] || { name: 'Bold Graphic', description: 'High contrast design', palette: [] };
+  const selectedPalette = paletteVariants[selectedPaletteIndex] || { colors: ['#000', '#fff', '#ff0', '#333', '#aaa'] };
+  currentBrief = { ...data, selectedStyle, selectedPalette };
+
+  document.querySelectorAll('.section-step').forEach(s => s.classList.remove('show'));
+  document.getElementById('loading-images').classList.add('show');
+  document.getElementById('loading-images-msg').textContent = 'Gemini 2.5 Flash diseñando el prompt para Nano Banana 2...';
+  setPipelineStep(5);
+  generatedImages = [];
+
+  // ── PASO 1: Claude genera los prompts técnicos para cada variante ──
+  let nanoBananaPrompts = [];
+  try {
+    const claudePromptRequest = buildClaudeImageDirectorPrompt(currentBrief, variantCount);
+    const claudeResponse = await callClaude(claudePromptRequest);
+    nanoBananaPrompts = parseNanoBananaPrompts(claudeResponse, currentBrief, variantCount);
+    document.getElementById('loading-images-msg').textContent = `Gemini 2.5 Flash generó ${nanoBananaPrompts.length} prompts · Enviando a Nano Banana 2...`;
+  } catch(e) {
+    // Fallback: Claude falla, usamos prompt básico
+    nanoBananaPrompts = Array.from({length: variantCount}, (_, i) => buildFallbackPrompt(currentBrief, i + 1));
+    document.getElementById('loading-images-msg').textContent = 'Enviando a Nano Banana 2...';
+  }
+
+  // Setup progress indicators
+  document.getElementById('variants-progress').innerHTML = Array.from({length: variantCount}, (_, i) => `
+    <div style="display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--text-soft);" id="vp-${i+1}">
+      <div style="width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.4;"></div>
+      Variante ${i+1}
+    </div>`).join('');
+
+  // Setup results grid
+  document.getElementById('variants-grid').innerHTML = Array.from({length: variantCount}, (_, i) => `
+    <div class="variant-card" id="vc-${i+1}">
+      <div class="variant-loading-placeholder">
+        <span style="font-size:28px;animation:spin 2s linear infinite;">🍌</span>
+        <span style="font-size:11px;color:var(--text-muted)">Nano Banana 2 generando...</span>
+      </div>
+      <div class="variant-footer"><div class="variant-name">Variante ${i+1}</div></div>
+    </div>`).join('');
+
+  // ── PASO 2: Nano Banana 2 genera cada imagen con el prompt de Claude ──
+  for (let i = 0; i < variantCount; i++) {
+    const vp = document.getElementById(`vp-${i+1}`);
+    vp.style.color = 'var(--accent)';
+    vp.style.borderColor = 'var(--accent)';
+    document.getElementById('loading-images-msg').textContent = `Nano Banana 2 generando variante ${i+1} de ${variantCount}...`;
+
+    try {
+      const imgData = await callNanoBanana(nanoBananaPrompts[i], currentBrief);
+      generatedImages.push({ b64: imgData, name: `INM-POSTAI_V${i+1}`, prompt: nanoBananaPrompts[i] });
+
+      document.getElementById(`vc-${i+1}`).innerHTML = `
+        <div class="variant-img-wrap" onclick="openModal(${i})">
+          <img src="data:image/png;base64,${imgData}" alt="Variante ${i+1}">
+          <div class="expand-hint"><span>🔍</span></div>
+        </div>
+        <div class="variant-footer">
+          <div class="variant-name">Variante ${i+1}</div>
+          <div class="variant-actions">
+            <button class="btn-dl" onclick="downloadImage(${i}, event)">⬇</button>
+            <button class="btn-view" onclick="openModal(${i})">Ver</button>
+          </div>
+        </div>`;
+
+      vp.style.color = 'var(--success)';
+      vp.style.borderColor = 'var(--success)';
+      vp.innerHTML = `<div style="width:6px;height:6px;border-radius:50%;background:currentColor;"></div> Variante ${i+1} ✓`;
+      addToCount(1);
+
+    } catch(e) {
+      document.getElementById(`vc-${i+1}`).innerHTML = `
+        <div class="variant-loading-placeholder">
+          <span style="font-size:24px;">⚠️</span>
+          <span style="font-size:10px;color:var(--text-muted);text-align:center;padding:0 10px">${e.message}</span>
+        </div>
+        <div class="variant-footer"><div class="variant-name" style="color:var(--text-muted)">Error en variante ${i+1}</div></div>`;
+      vp.innerHTML = `Variante ${i+1} — Error`;
+    }
+
+    document.getElementById('loading-images').classList.remove('show');
+    document.getElementById('results-section').classList.add('show');
+    setPipelineStep(6);
+  }
+}
+
+// ─── CLAUDE COMO DIRECTOR DE ARTE: genera los prompts para Nano Banana 2 ───
+function buildClaudeImageDirectorPrompt(brief, numVariants) {
+  const style = brief.selectedStyle || {};
+  const palette = brief.selectedPalette || {};
+  const colors = palette.colors || ['#000', '#fff', '#ff0', '#333', '#aaa'];
+
+  return `You are an expert art director and prompt engineer specializing in AI image generation for social media posts.
+
+Your job is to write ${numVariants} highly detailed, technical prompts for Nano Banana 2 (Google's image generation model). Each prompt will generate a professional social media post image.
+
+BRIEF FROM CLIENT:
+- Event: ${brief.eventType}
+- Brand/Venue: ${brief.brand}
+- Main headline: "${brief.headline}"
+- Date: ${brief.date || 'TBD'}
+- Time: ${brief.time || ''}
+- Price: ${brief.price || ''}
+- Extra info: ${brief.extra || ''}
+
+CHOSEN VISUAL STYLE: "${style.name}"
+Style description: ${style.description}
+Style references: ${style.references || ''}
+
+CHOSEN COLOR PALETTE:
+- Color 1 (background): ${colors[0]}
+- Color 2 (primary/headline): ${colors[1]}
+- Color 3 (text/body): ${colors[2]}
+- Color 4 (accent): ${colors[3]}
+- Color 5 (secondary): ${colors[4]}
+
+FORMAT: ${brief.format || '1:1'} aspect ratio post for Instagram/Facebook
+RESOLUTION: ${brief.resolution || '2K'}
+${photos.length > 0 ? 'REFERENCE PHOTOS: The user has provided reference photos that should be used as main visual elements.' : 'NO PHOTOS: Create an atmospheric background appropriate for the event and style.'}
+
+Write exactly ${numVariants} different prompts. Each must have a DIFFERENT composition/layout:
+- Variant 1: Full-bleed photo background with text overlay in the lower third, strong gradient from bottom
+- Variant 2: Split layout — photo on one side, solid color block on the other with all text info clearly arranged
+- Variant 3: Centered editorial layout — photo as atmospheric background with text in a prominent centered frame/box
+
+For each prompt:
+1. Be extremely specific about typography style (serif/sans-serif/display), weight, size hierarchy
+2. Specify exact color usage from the palette
+3. Describe the lighting and mood
+4. Include all text content that must appear in the image
+5. Specify composition and visual hierarchy
+
+Respond ONLY with valid JSON array, no markdown:
+[
+  "Complete detailed prompt for Nano Banana 2 for variant 1...",
+  "Complete detailed prompt for Nano Banana 2 for variant 2...",
+  "Complete detailed prompt for Nano Banana 2 for variant 3..."
+]`;
+}
+
+function parseNanoBananaPrompts(text, brief, numVariants) {
+  try {
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    throw new Error('Invalid format');
+  } catch(e) {
+    return Array.from({length: numVariants}, (_, i) => buildFallbackPrompt(brief, i + 1));
+  }
+}
+
+function buildFallbackPrompt(brief, variantNum) {
+  const style = brief.selectedStyle || {};
+  const palette = brief.selectedPalette || {};
+  const colors = palette.colors || ['#000', '#fff', '#ff0', '#333', '#aaa'];
+  const layouts = [
+    'full-bleed photo background with text overlay at the bottom third, strong dark gradient from bottom',
+    'split composition: photo on left half, solid color block on right with all text info',
+    'centered editorial layout with photo as atmospheric background and text in a prominent centered box'
+  ];
+  return `Create a professional social media post (${brief.format || '1:1'} format) for Instagram/Facebook.
+
+STYLE: ${style.name || 'Bold Graphic'} — ${style.description || 'High contrast impactful design'}
+COLORS: Background ${colors[0]}, Primary/Headline ${colors[1]}, Text ${colors[2]}, Accent ${colors[3]}, Secondary ${colors[4]}
+LAYOUT: ${layouts[(variantNum - 1) % layouts.length]}
+
+TEXT TO INCLUDE (all must be perfectly legible):
+Main headline (largest, most prominent): "${brief.headline}"
+Brand name: ${brief.brand}
+Event: ${brief.eventType}
+${brief.date ? `Date: ${brief.date}` : ''}
+${brief.time ? `Time: ${brief.time}` : ''}
+${brief.price ? `Price/Value: ${brief.price}` : ''}
+${brief.extra ? `Additional info: ${brief.extra}` : ''}
+
+Professional graphic design quality. All text perfectly readable. High contrast. Ready for Instagram.`;
+}
+
+// ─── NANO BANANA 2: recibe el prompt de Claude y genera la imagen ───
+async function callNanoBanana(nanoBananaPrompt, brief) {
+  const parts = [{ text: nanoBananaPrompt }];
+  photos.forEach(p => parts.push({ inline_data: { mime_type: p.mime, data: p.b64 } }));
+
+  const body = {
+    contents: [{ parts }],
+    generationConfig: {
+      responseModalities: ['IMAGE'],
+      imageConfig: {
+        aspectRatio: brief.format || '1:1',
+        imageSize: brief.resolution || '2K'
+      }
+    }
+  };
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${brief.model || 'gemini-3.1-flash-image-preview'}:generateContent?key=${apiKey}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  );
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err?.error?.message || `Error ${res.status}`);
+  }
+
+  const result = await res.json();
+  const resParts = result?.candidates?.[0]?.content?.parts || [];
+  for (const part of resParts) {
+    if (part.inline_data?.data) return part.inline_data.data;
+    if (part.inlineData?.data) return part.inlineData.data;
+  }
+  throw new Error('No se recibió imagen en la respuesta de Nano Banana 2');
+}
+
+// ─── REGENERATE: Claude interpreta la corrección → genera nuevo prompt → Nano Banana 2 ───
+async function regenerateWithCorrection() {
+  const userCorrection = document.getElementById('correction-text').value.trim();
+  if (!userCorrection) { alert('Por favor describe qué quieres corregir'); return; }
+  if (!apiKey) { alert('Por favor ingresa tu API Key'); return; }
+
+  correctionHistory.push(userCorrection);
+  document.getElementById('correction-text').value = '';
+
+  // Show loading state in grid
+  document.getElementById('variants-grid').innerHTML = Array.from({length: variantCount}, (_, i) => `
+    <div class="variant-card" id="vc-${i+1}">
+      <div class="variant-loading-placeholder">
+        <span style="font-size:24px;margin-bottom:8px;">🧠</span>
+        <span style="font-size:11px;color:var(--text-muted)">Gemini 2.5 Pro interpretando corrección...</span>
+      </div>
+      <div class="variant-footer"><div class="variant-name">Variante ${i+1}</div></div>
+    </div>`).join('');
+
+  generatedImages = [];
+
+  // ── PASO 1: Claude interpreta la corrección y genera nuevos prompts técnicos ──
+  let correctedPrompts = [];
+  try {
+    const claudeCorrectionRequest = buildClaudeCorrectionPrompt(currentBrief, userCorrection, variantCount);
+    const claudeResponse = await callClaude(claudeCorrectionRequest);
+    correctedPrompts = parseNanoBananaPrompts(claudeResponse, currentBrief, variantCount);
+
+    // Update loading state
+    document.getElementById('variants-grid').innerHTML = Array.from({length: variantCount}, (_, i) => `
+      <div class="variant-card" id="vc-${i+1}">
+        <div class="variant-loading-placeholder">
+          <span style="font-size:28px;animation:spin 2s linear infinite;">🍌</span>
+          <span style="font-size:11px;color:var(--text-muted)">Nano Banana 2 regenerando...</span>
+        </div>
+        <div class="variant-footer"><div class="variant-name">Variante ${i+1}</div></div>
+      </div>`).join('');
+
+  } catch(e) {
+    // Fallback si Claude falla
+    correctedPrompts = Array.from({length: variantCount}, (_, i) =>
+      buildFallbackPrompt(currentBrief, i + 1) + `\n\nCORRECTIONS TO APPLY: ${userCorrection}`
+    );
+  }
+
+  // ── PASO 2: Nano Banana 2 genera las imágenes corregidas ──
+  for (let i = 0; i < variantCount; i++) {
+    try {
+      const imgData = await callNanoBanana(correctedPrompts[i], currentBrief);
+      generatedImages.push({ b64: imgData, name: `INM-POSTAI_V${i+1}_corr`, prompt: correctedPrompts[i] });
+
+      document.getElementById(`vc-${i+1}`).innerHTML = `
+        <div class="variant-img-wrap" onclick="openModal(${i})">
+          <img src="data:image/png;base64,${imgData}" alt="Variante ${i+1}">
+          <div class="expand-hint"><span>🔍</span></div>
+        </div>
+        <div class="variant-footer">
+          <div class="variant-name">Variante ${i+1} ✏️</div>
+          <div class="variant-actions">
+            <button class="btn-dl" onclick="downloadImage(${i}, event)">⬇</button>
+            <button class="btn-view" onclick="openModal(${i})">Ver</button>
+          </div>
+        </div>`;
+      addToCount(1);
+    } catch(e) {
+      document.getElementById(`vc-${i+1}`).innerHTML = `
+        <div class="variant-loading-placeholder">
+          <span style="font-size:24px;">⚠️</span>
+          <span style="font-size:10px;color:var(--text-muted);padding:0 10px;text-align:center">${e.message}</span>
+        </div>
+        <div class="variant-footer"><div class="variant-name" style="color:var(--text-muted)">Error</div></div>`;
+    }
+  }
+}
+
+// ─── CLAUDE INTERPRETA CORRECCIÓN y construye prompt técnico para Nano Banana 2 ───
+function buildClaudeCorrectionPrompt(brief, userCorrection, numVariants) {
+  const style = brief.selectedStyle || {};
+  const palette = brief.selectedPalette || {};
+  const colors = palette.colors || ['#000', '#fff', '#ff0', '#333', '#aaa'];
+  const prevCorrections = correctionHistory.slice(0, -1);
+
+  return `You are an expert art director and prompt engineer for Nano Banana 2 (Google's AI image model).
+
+The user wants to correct their social media post image. Your job is to:
+1. Understand exactly what the user wants to change
+2. Write ${numVariants} new detailed technical prompts for Nano Banana 2 that incorporate the correction
+
+ORIGINAL DESIGN CONTEXT:
+- Style: ${style.name} — ${style.description}
+- Event: ${brief.eventType} at ${brief.brand}
+- Headline: "${brief.headline}"
+- Colors: bg=${colors[0]}, primary=${colors[1]}, text=${colors[2]}, accent=${colors[3]}
+- Format: ${brief.format || '1:1'}
+${prevCorrections.length > 0 ? `- Previous corrections already applied: ${prevCorrections.join(' | ')}` : ''}
+
+USER'S NEW CORRECTION REQUEST:
+"${userCorrection}"
+
+Interpret this correction precisely. Common corrections to handle:
+- Typography changes: if user says "serif font" → specify elegant serif like Garamond, Didot, Playfair Display style
+- Position changes: if user says "move title up" → specify "headline in the upper third of the composition"
+- Size changes: "bigger logo" → "brand name prominently displayed at 2x current size"
+- Color changes: "more contrast" → increase contrast ratio between text and background
+- Layout: "more breathing room" → "generous white space, minimal composition"
+- Element placement: translate casual descriptions into precise composition terms
+
+Write ${numVariants} prompts (different layouts, same corrections applied to all):
+- Variant 1: Full-bleed background with bottom text overlay
+- Variant 2: Split layout left/right
+- Variant 3: Centered editorial box layout
+
+Each prompt must:
+- Include ALL the original content (headline, brand, event info, time, price)
+- Apply the user's correction precisely and technically
+- Maintain the original style and color palette
+- Be specific about typography, composition, hierarchy
+
+Respond ONLY with valid JSON array:
+["Complete prompt variant 1...", "Complete prompt variant 2...", "Complete prompt variant 3..."]`;
+}
+
+// ─── OLD FUNCTION STUB (kept for reference, no longer used directly) ───
+async function callNanoBananaWithCorrection(brief, variantNum, correction) {
+  const style = brief.selectedStyle || {};
+  const palette = brief.selectedPalette || {};
+  const colors = palette.colors || ['#000', '#fff', '#ff0', '#333', '#aaa'];
+
+  const prompt = `Create a professional social media post image for Instagram/Facebook.
+
+VISUAL STYLE: ${style.name || 'Bold Graphic'}
+Color palette: Background ${colors[0]}, Primary ${colors[1]}, Text ${colors[2]}, Accent ${colors[3]}, Secondary ${colors[4]}
+
+POST CONTENT:
+- Headline: "${brief.headline}"
+- Brand: ${brief.brand}
+- Event: ${brief.eventType}
+${brief.time ? `- Time: ${brief.time}` : ''}
+${brief.price ? `- Price: ${brief.price}` : ''}
+
+SPECIFIC CORRECTIONS TO APPLY (these are mandatory changes):
+${correction}
+${brief.corrections && brief.corrections !== correction ? `Previous corrections also apply: ${brief.corrections}` : ''}
+
+Apply ALL the corrections exactly as described. Professional graphic design quality. Aspect ratio: ${brief.format || '1:1'}`;
+
+  const parts = [{ text: prompt }];
+  photos.forEach(p => parts.push({ inline_data: { mime_type: p.mime, data: p.b64 } }));
+
+  const body = {
+    contents: [{ parts }],
+    generationConfig: {
+      responseModalities: ['IMAGE'],
+      imageConfig: { aspectRatio: brief.format || '1:1', imageSize: brief.resolution || '2K' }
+    }
+  };
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${brief.model || 'gemini-3.1-flash-image-preview'}:generateContent?key=${apiKey}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  );
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err?.error?.message || `Error ${res.status}`);
+  }
+
+  const result = await res.json();
+  const resParts = result?.candidates?.[0]?.content?.parts || [];
+  for (const part of resParts) {
+    if (part.inline_data?.data) return part.inline_data.data;
+    if (part.inlineData?.data) return part.inlineData.data;
+  }
+  throw new Error('No se recibió imagen');
+}
+
+// ─── APPROVE → GENERATE CAPTIONS ───
+async function approveContent() {
+  document.getElementById('results-section').classList.remove('show');
+  document.getElementById('captions-section').classList.add('show');
+  document.getElementById('loading-captions').classList.add('show');
+  document.getElementById('captions-content').style.display = 'none';
+  setPipelineStep(7);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+
+  try {
+    const prompt = buildCaptionsPrompt(currentBrief);
+    const response = await callClaude(prompt);
+    const captions = parseCaptions(response);
+    renderCaptions(captions);
+    document.getElementById('loading-captions').classList.remove('show');
+    document.getElementById('captions-content').style.display = 'block';
+  } catch(e) {
+    document.getElementById('loading-captions').classList.remove('show');
+    document.getElementById('captions-content').style.display = 'block';
+    document.getElementById('caption-cards-container').innerHTML = `<div style="color:var(--text-soft);font-size:13px;padding:20px;">Error generando captions: ${e.message}</div>`;
+  }
+}
+
+function buildCaptionsPrompt(brief) {
+  return `You are a social media copywriter specializing in restaurants, bars, and nightlife venues in Latin America.
+
+EVENT DETAILS:
+- Event: ${brief.eventType}
+- Brand: ${brief.brand}
+- Headline: ${brief.headline}
+- Date: ${brief.date || 'próximamente'}
+- Time: ${brief.time || ''}
+- Price: ${brief.price || ''}
+- Extra info: ${brief.extra || ''}
+- Visual style: ${brief.selectedStyle?.name || 'Bold'}
+
+Generate exactly 3 different social media caption variants in Spanish. Each should have a different tone/approach:
+1. Emotional/storytelling (connects with feelings)
+2. Direct/urgent (FOMO, call to action)
+3. Playful/fun (casual, engaging)
+
+Each caption should:
+- Be optimized for Instagram/Facebook
+- Include relevant emojis naturally integrated
+- Include 5-8 hashtags at the end
+- Be between 100-200 characters for the main text (before hashtags)
+- Include a clear call to action
+
+Respond ONLY with valid JSON:
+[
+  {
+    "type": "Emocional",
+    "platform": "Instagram · Facebook",
+    "text": "Caption text here...",
+    "hashtags": "#hashtag1 #hashtag2 #hashtag3 #hashtag4 #hashtag5"
+  },
+  {
+    "type": "Directo / Urgente",
+    "platform": "Instagram · Facebook",  
+    "text": "Caption text here...",
+    "hashtags": "#hashtag1 #hashtag2 #hashtag3 #hashtag4 #hashtag5"
+  },
+  {
+    "type": "Casual / Divertido",
+    "platform": "Instagram · Facebook",
+    "text": "Caption text here...",
+    "hashtags": "#hashtag1 #hashtag2 #hashtag3 #hashtag4 #hashtag5"
+  }
+]`;
+}
+
+function parseCaptions(text) {
+  try {
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  } catch(e) {
+    return [
+      { type: 'Emocional', platform: 'Instagram · Facebook', text: `Hay momentos que merecen ser vividos al máximo ✨ Este ${currentBrief.eventType} en ${currentBrief.brand} es uno de ellos. Una noche especial te espera. 📅 ${currentBrief.date || ''} ${currentBrief.time ? '· ' + currentBrief.time : ''} ${currentBrief.price ? '· ' + currentBrief.price : ''} Reserva ahora 👇`, hashtags: `#${currentBrief.brand?.replace(/\s/g,'')} #Gastronomia #Experiencia #NocheEspecial #Chile` },
+      { type: 'Directo / Urgente', platform: 'Instagram · Facebook', text: `⚡ ${currentBrief.headline} — No te lo puedes perder. 📍 ${currentBrief.brand} ${currentBrief.date ? '· ' + currentBrief.date : ''} ${currentBrief.time ? '· ' + currentBrief.time : ''} ${currentBrief.price ? '· ' + currentBrief.price : ''} Cupos limitados — Reserva YA 🔥`, hashtags: `#${currentBrief.brand?.replace(/\s/g,'')} #Reserva #EventoEspecial #NoTeLoPierdas #Chile` },
+      { type: 'Casual / Divertido', platform: 'Instagram · Facebook', text: `Que sí 🙌 ${currentBrief.eventType} en ${currentBrief.brand} y tú sin planes? Eso tiene solución 😏 ${currentBrief.date ? currentBrief.date : ''} ${currentBrief.time ? '· ' + currentBrief.time : ''} ${currentBrief.price ? '· ' + currentBrief.price : ''} Avisa a tus amigos 👇`, hashtags: `#${currentBrief.brand?.replace(/\s/g,'')} #PlanesChile #FinDeSemana #SalidaNocturna #Chile` }
+    ];
+  }
+}
+
+function renderCaptions(captions) {
+  document.getElementById('caption-cards-container').innerHTML = captions.map((c, i) => {
+    const fullText = c.text + '\n\n' + c.hashtags;
+    const charCount = fullText.length;
+    return `
+    <div class="caption-card" id="cc-${i}">
+      <button class="caption-copy-btn" onclick="copyCaption(${i}, event)">📋 Copiar</button>
+      <div class="cc-header">
+        <span class="cc-type">${c.type}</span>
+        <span class="cc-platform">${c.platform}</span>
+      </div>
+      <div class="cc-text">${c.text}</div>
+      <div class="cc-hashtags">${c.hashtags}</div>
+      <div class="cc-chars">${charCount} caracteres</div>
+    </div>`;
+  }).join('');
+}
+
+function copyCaption(i, event) {
+  event.stopPropagation();
+  const card = document.getElementById(`cc-${i}`);
+  const text = card.querySelector('.cc-text').textContent + '\n\n' + card.querySelector('.cc-hashtags').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = card.querySelector('.caption-copy-btn');
+    btn.textContent = '✓ Copiado!';
+    btn.style.color = 'var(--success)';
+    btn.style.borderColor = 'var(--success)';
+    setTimeout(() => { btn.textContent = '📋 Copiar'; btn.style.color = ''; btn.style.borderColor = ''; }, 2000);
+  });
+}
+
+function goBackToResults() {
+  document.getElementById('captions-section').classList.remove('show');
+  document.getElementById('results-section').classList.add('show');
+  setPipelineStep(6);
+}
+
+// ─── PIPELINE STEP ───
+function setPipelineStep(n) {
+  const pct = [14, 28, 42, 57, 71, 85, 100];
+  document.getElementById('progress').style.width = (pct[n-1] || 14) + '%';
+  for (let i = 1; i <= 7; i++) {
+    const ps = document.getElementById('ps-' + i);
+    const pl = document.getElementById('pl-' + i);
+    if (!ps) continue;
+    ps.className = 'pipe-step' + (i < n ? ' done' : i === n ? ' active' : '');
+    if (pl) pl.className = 'pipe-line' + (i < n ? ' done' : '');
+  }
+}
+
+// ─── MODAL ───
+function openModal(i) {
+  currentModalIdx = i;
+  const img = generatedImages[i];
+  if (!img) return;
+  document.getElementById('modal-img').src = `data:image/png;base64,${img.b64}`;
+  document.getElementById('modal-title').textContent = img.name;
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModalClick(e) {
+  if (e.target === document.getElementById('modal')) document.getElementById('modal').classList.remove('show');
+}
+
+function downloadCurrentModal() { downloadImage(currentModalIdx); }
+
+function downloadImage(i, event) {
+  if (event) event.stopPropagation();
+  const img = generatedImages[i];
+  if (!img) return;
+  const a = document.createElement('a');
+  a.href = `data:image/png;base64,${img.b64}`;
+  a.download = img.name + '.png';
+  a.click();
+}
+
+// ─── RESET ───
+function resetAll() {
+  photos = [];
+  generatedImages = [];
+  selectedStyleIndex = -1;
+  selectedPaletteIndex = -1;
+  variantCount = 3;
+  correctionHistory = [];
+  currentBrief = {};
+  styleProposals = [];
+  paletteVariants = [];
+  document.getElementById('photos-preview').innerHTML = '';
+  document.getElementById('results-section').classList.remove('show');
+  document.getElementById('captions-section').classList.remove('show');
+  hideAllLoading();
+  document.getElementById('correction-text').value = '';
+  document.querySelectorAll('.section-step').forEach(s => s.classList.remove('show'));
+  document.getElementById('step1').classList.add('show');
+  setPipelineStep(1);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ─── INIT ───
+renderCounter();
+updateCostEstimate();
+document.querySelectorAll('input[name="model"], input[name="resolution"]').forEach(el => {
+  el.addEventListener('change', updateCostEstimate);
+});
+</script>
+
+
+</body></html>
